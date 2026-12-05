@@ -113,9 +113,15 @@ struct LocationDetailSheet: View {
 
             if card.kind == .mars, let date = card.observationDate {
                 let format = Date.FormatStyle(date: .long, time: .omitted, timeZone: .gmt)
-                Text("Curiosity observation · \(date.formatted(format))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if let site = selectedPlanetarySite, !site.matches(location: baseLocation) {
+                        Text("Estimate based on Curiosity’s Gale Crater reading from \(date.formatted(format)).")
+                    } else {
+                        Text("Curiosity observation · \(date.formatted(format))")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
         }
     }
