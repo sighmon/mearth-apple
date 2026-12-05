@@ -85,11 +85,7 @@ private struct MearthWidgetView: View {
             }
         }
         .containerBackground(for: .widget) {
-            LinearGradient(
-                colors: [Color(.sRGB, white: 0.17, opacity: 1), Color.black],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            GaleCraterBackground()
         }
     }
 
@@ -286,6 +282,9 @@ private struct MearthLiveActivityContentView: View {
             }
         }
         .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .background { GaleCraterBackground(imageName: "GaleCraterActivity") }
     }
 }
 

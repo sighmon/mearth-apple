@@ -41,6 +41,7 @@ struct TemperatureCard: Codable, Identifiable {
     let earthComparisonCandidates: [EarthComparisonCandidate]
     let detail: String
     let footnote: String
+    let observationDate: Date?
     let lastUpdated: Date
     let isAvailable: Bool
     let isCached: Bool
@@ -61,6 +62,7 @@ struct TemperatureCard: Codable, Identifiable {
         case earthComparisonCandidates
         case detail
         case footnote
+        case observationDate
         case lastUpdated
         case isAvailable
         case isCached
@@ -80,6 +82,7 @@ struct TemperatureCard: Codable, Identifiable {
         earthComparisonCandidates: [EarthComparisonCandidate] = [],
         detail: String,
         footnote: String,
+        observationDate: Date? = nil,
         lastUpdated: Date,
         isAvailable: Bool,
         isCached: Bool,
@@ -97,6 +100,7 @@ struct TemperatureCard: Codable, Identifiable {
         self.earthComparisonCandidates = earthComparisonCandidates
         self.detail = detail
         self.footnote = footnote
+        self.observationDate = observationDate
         self.lastUpdated = lastUpdated
         self.isAvailable = isAvailable
         self.isCached = isCached
@@ -117,6 +121,7 @@ struct TemperatureCard: Codable, Identifiable {
         earthComparisonCandidates = try container.decodeIfPresent([EarthComparisonCandidate].self, forKey: .earthComparisonCandidates) ?? []
         detail = try container.decode(String.self, forKey: .detail)
         footnote = try container.decode(String.self, forKey: .footnote)
+        observationDate = try container.decodeIfPresent(Date.self, forKey: .observationDate)
         lastUpdated = try container.decode(Date.self, forKey: .lastUpdated)
         isAvailable = try container.decode(Bool.self, forKey: .isAvailable)
         isCached = try container.decode(Bool.self, forKey: .isCached)

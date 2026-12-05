@@ -110,6 +110,13 @@ struct LocationDetailSheet: View {
                 .font(.system(size: 34, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
+
+            if card.kind == .mars, let date = card.observationDate {
+                let format = Date.FormatStyle(date: .long, time: .omitted, timeZone: .gmt)
+                Text("Curiosity observation · \(date.formatted(format))")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -344,7 +351,7 @@ struct LocationDetailSheet: View {
         case .mars:
             return [
                 "Temperature is estimated from Curiosity REMS daily range and current local mean solar time at Gale Crater.",
-                "UV is shown as a local-time UV Index-equivalent derived from the REMS UV category in the official CAB feed.",
+                "UV is shown as a local-time UV Index-equivalent derived from the REMS UV category in the NASA-hosted CAB feed.",
                 "Radiation is shown separately in µSv/h as a Mars surface ionizing-radiation baseline anchored to Curiosity RAD context from NASA/JPL."
             ].compactMap { $0 }
         case .moon:
@@ -383,8 +390,8 @@ struct LocationDetailSheet: View {
         case .mars:
             return [
                 SourceLink(
-                    title: "CAB Curiosity REMS Feed",
-                    url: URL(string: "http://cab.inta-csic.es/rems/wp-content/plugins/marsweather-widget/api.php")!,
+                    title: "NASA Curiosity REMS Feed",
+                    url: MarsWeatherService.feedURL,
                     note: "Official outreach feed for Curiosity weather, including the REMS UV category used here."
                 ),
                 SourceLink(

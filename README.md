@@ -45,8 +45,8 @@ Test Flight: https://testflight.apple.com/join/T2J3xSeS
 ## Data Sources
 
 - Mars weather:
-  - CAB / INTA-CSIC Curiosity REMS widget feed
-  - `http://cab.inta-csic.es/rems/wp-content/plugins/marsweather-widget/api.php`
+  - NASA-hosted Curiosity REMS weather feed from CAB / INTA-CSIC
+  - `https://mars.nasa.gov/rss/api/?feed=weather&category=msl&feedtype=json&ver=1.0`
 - Earth match:
   - Open-Meteo sampled city comparison set
 - Local weather:

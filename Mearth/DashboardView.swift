@@ -22,7 +22,8 @@ struct DashboardView: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                background
+                GaleCraterBackground()
+                    .ignoresSafeArea()
                     .frame(
                         width: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing,
                         height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
@@ -212,29 +213,6 @@ struct DashboardView: View {
                     )
             }
         }
-    }
-
-    private var background: some View {
-        ZStack {
-            Color.black
-
-            LocalBackgroundImageView(
-                resourceName: DashboardAppearance.backgroundImageName,
-                resourceExtension: DashboardAppearance.backgroundImageExtension,
-                subdirectory: DashboardAppearance.backgroundImageSubdirectory
-            )
-                .opacity(DashboardAppearance.backgroundImageOpacity)
-
-            LinearGradient(
-                colors: [
-                    Color(white: 0.08).opacity(0.3),
-                    .black.opacity(0.88),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-        .ignoresSafeArea()
     }
 
     private var statusText: String {
@@ -504,82 +482,7 @@ private struct TemperatureCardView: View {
 
 private enum DashboardAppearance {
     // Development tuning controls for the dashboard chrome.
-    static let backgroundImageName = "mars-gale-crater"
-    static let backgroundImageExtension = "jpg"
-    static let backgroundImageSubdirectory = "images"
-    static let backgroundImageOpacity = 0.5
     static let cardBackgroundOpacity = 0.8
-}
-
-private struct LocalBackgroundImageView: View {
-    let resourceName: String
-    let resourceExtension: String
-    let subdirectory: String?
-
-    var body: some View {
-        Group {
-            if let image {
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-            }
-        }
-    }
-
-    private var image: Image? {
-        guard let url = imageURL else {
-            return nil
-        }
-        #if os(macOS)
-        guard let image = NSImage(contentsOf: url) else {
-            return nil
-        }
-        return Image(nsImage: image)
-        #elseif canImport(UIKit)
-        guard let image = UIImage(contentsOfFile: url.path) else {
-            return nil
-        }
-        return Image(uiImage: image)
-        #else
-        return nil
-        #endif
-    }
-
-    private var imageURL: URL? {
-        let bundles = [Bundle.main] + Bundle.allBundles + Bundle.allFrameworks
-        for bundle in bundles {
-            if let url = bundle.url(forResource: resourceName, withExtension: resourceExtension) {
-                return url
-            }
-            if let url = bundle.url(
-                forResource: resourceName,
-                withExtension: resourceExtension,
-                subdirectory: subdirectory
-            ) {
-                return url
-            }
-        }
-
-        let sourceFileURL = URL(fileURLWithPath: #filePath)
-        let sourceDirectoryURL = sourceFileURL.deletingLastPathComponent()
-        if let subdirectory {
-            let candidate = sourceDirectoryURL
-                .appending(path: subdirectory, directoryHint: .isDirectory)
-                .appending(path: "\(resourceName).\(resourceExtension)")
-            if FileManager.default.fileExists(atPath: candidate.path) {
-                return candidate
-            }
-        }
-
-        let directCandidate = sourceDirectoryURL.appending(path: "\(resourceName).\(resourceExtension)")
-        if FileManager.default.fileExists(atPath: directCandidate.path) {
-            return directCandidate
-        }
-
-        return nil
-    }
 }
 
 private struct CardStyle {

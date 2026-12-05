@@ -37,9 +37,10 @@ struct DashboardComposer {
                             Self.uvMetric(Self.marsUVIndexEquivalent(mars)),
                             Self.radiationMetric(Self.marsRadiationDoseRate),
                         ],
-                        sourceNote: "Official CAB Curiosity REMS weather feed, with modeled UV-equivalent and NASA/JPL RAD baseline context.",
-                        detail: "LMST \(Self.hourMinuteString(mars.localMeanSolarTime)) · latest REMS sol \(mars.sol)",
+                        sourceNote: "NASA-hosted CAB Curiosity REMS weather feed, with modeled UV-equivalent and NASA/JPL RAD baseline context.",
+                        detail: "LMST \(Self.hourMinuteString(mars.localMeanSolarTime)) · REMS sol \(mars.sol) · \(Date.utcDayFormatter.string(from: mars.terrestrialDate))",
                         footnote: "REMS weather, modeled UV, RAD baseline.",
+                        observationDate: mars.terrestrialDate,
                         lastUpdated: now,
                         isAvailable: true,
                         isCached: false,
@@ -117,9 +118,9 @@ struct DashboardComposer {
                     subtitle: "Curiosity feed unavailable",
                     value: "--",
                     supportingMetrics: [],
-                    sourceNote: "CAB's Curiosity weather widget feed is unavailable right now.",
+                    sourceNote: "NASA’s Curiosity REMS weather feed is unavailable right now.",
                     detail: "The official REMS endpoint did not return a usable payload.",
-                    footnote: "This card uses CAB's Curiosity weather widget feed when it is reachable.",
+                    footnote: "This card uses NASA’s Curiosity REMS weather feed when it is reachable.",
                     lastUpdated: now,
                     isAvailable: false,
                     isCached: false,
@@ -366,13 +367,13 @@ struct DashboardComposer {
 }
 
 struct MarsWeatherService {
+    static let feedURL = URL(string: "https://mars.nasa.gov/rss/api/?feed=weather&category=msl&feedtype=json&ver=1.0")!
     private static let galeLongitudeEast = 137.4417
     private let client = RemoteJSONClient(timeoutIntervalForRequest: 40, timeoutIntervalForResource: 60)
 
     func fetchCurrentConditions(at now: Date) async throws -> MarsConditions {
         weatherLogger.info("Fetching Mars weather from CAB REMS feed")
-        let url = URL(string: "http://cab.inta-csic.es/rems/wp-content/plugins/marsweather-widget/api.php")!
-        let payload = try await client.decode(MarsWidgetPayload.self, from: url)
+        let payload = try await client.decode(MarsFeedPayload.self, from: Self.feedURL)
 
         guard let latest = payload.soles.sorted(by: { ($0.solValue ?? 0) > ($1.solValue ?? 0) }).first,
               let sol = latest.solValue,
@@ -994,7 +995,7 @@ struct MoonEstimate {
     let localHour: Double
 }
 
-private struct MarsWidgetPayload: Decodable {
+private struct MarsFeedPayload: Decodable {
     let soles: [MarsSolPayload]
 }
 
